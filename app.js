@@ -792,6 +792,22 @@ function bind() {
     renderFiles();
     toast('Saved ' + (state.activeFile || 'main.py'));
   });
+  $('clearFilesBtn').addEventListener('click', () => {
+    if (!confirm('Clear all your demo files, env, domains, backups and console log?')) return;
+    [LS.files, LS.env, LS.domains, LS.backups, LS.log].forEach((k) => {
+      try { localStorage.removeItem(k); } catch {}
+    });
+    state.activeFile = 'main.py';
+    logBuffer = '';
+    $('terminal').textContent = '';
+    $('fileEditor').value = DEMO_MAIN;
+    renderFiles();
+    renderEnv();
+    renderDomains();
+    renderBackups();
+    append('Starting the console_\n[*] Workspace cleared. Fresh files loaded.\n');
+    toast('My files cleared — workspace reset');
+  });
 
   $('envAddBtn').addEventListener('click', () => {
     const key = $('envKey').value.trim();
@@ -867,13 +883,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   bind();
   bindAuth();
-  const existingSession = getSession();
-  if (existingSession && existingSession.email) {
-    enterApp(existingSession);
-  } else {
-    $('loginScreen').classList.remove('hidden');
-    setAuthMode('login');
-  }
+  setSession(null);
+  $('loginScreen').classList.remove('hidden');
+  setAuthMode('login');
   renderFiles();
   renderEnv();
   renderDomains();
