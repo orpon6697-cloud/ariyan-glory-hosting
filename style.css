@@ -191,6 +191,56 @@ code { font-family: var(--mono); color: var(--cyan); font-size: .94em; }
 .toast.error { border-color: rgba(255,91,110,.5); color: #ffd7dc; }
 .toast.hidden { display: none; }
 
+/* --------------------------- login / gmail verify --------------------------- */
+
+.login-screen {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px;
+  background:
+    radial-gradient(900px 520px at 50% -12%, rgba(240,201,74,.1), transparent 60%),
+    radial-gradient(820px 520px at 50% 112%, rgba(56,224,208,.09), transparent 60%),
+    rgba(4,4,2,.92);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow-y: auto;
+}
+.login-screen::before, .login-screen::after { content: ""; position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+.login-screen::before { width: 440px; height: 440px; top: -150px; left: -130px; background: radial-gradient(circle, rgba(240,201,74,.16), transparent 65%); animation: auroraDrift 16s ease-in-out infinite; }
+.login-screen::after { width: 480px; height: 480px; bottom: -170px; right: -150px; background: radial-gradient(circle, rgba(56,224,208,.13), transparent 65%); animation: auroraDrift 20s ease-in-out infinite reverse; }
+@keyframes auroraDrift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(34px,-22px,0) scale(1.08); } }
+.login-screen.hidden { display: none; }
+.login-card {
+  position: relative; width: min(420px, 100%);
+  background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 30%), linear-gradient(180deg, rgba(20,18,11,.94), rgba(10,9,6,.96));
+  border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px 16px;
+  box-shadow: var(--shadow), 0 0 80px rgba(240,201,74,.08);
+  display: grid; gap: 9px; animation: loginIn2 .38s cubic-bezier(.2,.9,.3,1.15) both;
+}
+@keyframes loginIn2 { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+.login-logo { width: 60px; height: 60px; margin: 0 auto; animation: logoPulse2 4.5s ease-in-out infinite; }
+.login-logo svg { width: 100%; height: 100%; display: block; }
+@keyframes logoPulse2 { 0%,100% { filter: drop-shadow(0 0 6px rgba(240,201,74,.35)); } 50% { filter: drop-shadow(0 0 20px rgba(56,224,208,.5)); } }
+.login-card h2 { margin: 0; font-size: 21px; }
+.login-card .muted { margin: 0; font-size: 11.5px; }
+.code-row { display: flex; gap: 8px; }
+.code-row .input { flex: 1; font-family: var(--mono); letter-spacing: .2em; }
+.demo-code { border: 1px dashed rgba(240,201,74,.6); background: rgba(240,201,74,.06); border-radius: 12px; padding: 10px 12px; font-size: 11px; color: var(--text); display: grid; gap: 6px; margin-bottom: 12px; justify-items: start; }
+.demo-code b { font-family: var(--mono); font-size: 22px; letter-spacing: .35em; color: var(--gold); text-shadow: 0 0 14px rgba(240,201,74,.45); }
+.form-error { min-height: 16px; margin: 9px 0 0; color: var(--red); font-size: 11.5px; }
+.form-error.ok { color: var(--green); }
+.login-hint { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); border-top: 1px dashed rgba(240,201,74,.22); padding-top: 10px; text-align: center; }
+#authForm { display: grid; gap: 4px; }
+#authForm .btn-block { margin-top: 6px; }
+
+/* ------------------------------ admin panel ------------------------------ */
+
+.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+.stat-card { border: 1px solid var(--border-soft); border-radius: 14px; padding: 13px; background: rgba(5,6,4,.6); display: grid; gap: 3px; }
+.stat-num { margin: 0; font-size: 20px; font-weight: 900; color: var(--gold); font-family: var(--mono); }
+.stat-label { margin: 0; font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.admin-list { display: grid; gap: 7px; margin-top: 8px; }
+.admin-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; border: 1px solid var(--border-soft); background: rgba(5,6,4,.6); border-radius: 11px; padding: 9px 11px; font-size: 12px; }
+.admin-row code { font-family: var(--mono); color: var(--cyan); font-size: 11px; }
+.admin-row .row-actions { margin-left: auto; display: flex; gap: 6px; }
+@media (max-width: 560px) { .admin-stats { grid-template-columns: 1fr 1fr 1fr; gap: 7px; } .stat-num { font-size: 15px; } }
+
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border-soft); }

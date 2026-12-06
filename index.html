@@ -91,6 +91,8 @@
           <button class="icon-btn" type="button" aria-label="Notifications">♬</button>
           <span class="bell-badge">1</span>
         </span>
+        <span id="sessionChip" class="chip hidden">👤 <span id="sessionEmail">guest</span></span>
+        <button id="signOutBtn" class="chip hidden" type="button">Sign out</button>
         <span class="avatar-chip" aria-label="Account">P</span>
       </div>
 
@@ -120,6 +122,7 @@
         <button class="tab-btn" type="button" data-tab="domains">Domains</button>
         <button class="tab-btn" type="button" data-tab="backups">Backups</button>
         <button class="tab-btn" type="button" data-tab="settings">Settings</button>
+        <button class="tab-btn hidden" type="button" data-tab="admin" id="adminTabBtn">Admin</button>
         <button class="tab-btn" type="button" data-tab="more">More ▾</button>
       </nav>
 
@@ -298,6 +301,31 @@
         </div>
       </section>
 
+      <!-- ADMIN (personal, PrimeOrpon only) -->
+      <section id="panel-admin" class="tab-panel hidden">
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">PERSONAL ADMIN PANEL</p>
+              <h2>Admin · orpon6697@gmail.com</h2>
+            </div>
+            <span class="pill pill-gold">WELCOME PRIMEORPON 👑</span>
+          </div>
+          <div class="admin-stats">
+            <div class="stat-card"><p class="stat-num" id="statUsers">0</p><p class="stat-label">Total Users</p></div>
+            <div class="stat-card"><p class="stat-num" id="statVerified">0</p><p class="stat-label">Gmail Verified</p></div>
+            <div class="stat-card"><p class="stat-num" id="statRam">—</p><p class="stat-label">RAM Plan</p></div>
+          </div>
+          <p class="eyebrow" style="margin-top:14px">REGISTERED GMAIL USERS</p>
+          <div id="adminUserList" class="admin-list"></div>
+          <div class="panel-actions" style="margin-top:12px">
+            <button id="adminPlansBtn" class="chip chip-gold" type="button">VIP Plans</button>
+            <button id="adminConsoleBtn" class="chip" type="button">Open Console Tab</button>
+          </div>
+          <p class="muted small" style="margin-top:10px">এই তালিকা এই ব্রাউজারে সেভ হয় (static demo)। আসল সার্ভারে Oracle VM-এ backend বসালে সব ডিভাইস থেকে একই ডাটা দেখা যাবে।</p>
+        </div>
+      </section>
+
       <!-- MORE -->
       <section id="panel-more" class="tab-panel hidden">
         <div class="card">
@@ -373,6 +401,60 @@
           <ul class="plan-feats"><li>VIP console access</li><li>7-day key renewal</li></ul>
           <button class="btn-gold btn-block" type="button" onclick="window.open('https://t.me/HG_CHEAT_VIP','_blank','noopener')">Buy via Telegram</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN / GMAIL VERIFY -->
+  <div id="loginScreen" class="login-screen hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="login-card">
+      <div class="login-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="ag-login2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f0c94a" />
+              <stop offset="1" stop-color="#38e0d0" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="#0b0f0e" stroke="url(#ag-login2)" stroke-width="2" />
+          <path d="M14 38 32 18l18 20-9-2-9 10-9-10-9 2Z" fill="none" stroke="url(#ag-login2)" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="32" cy="34" r="4" fill="#f0c94a" />
+        </svg>
+      </div>
+      <p class="eyebrow">ARIYAN HOSTING · SECURE ACCESS</p>
+      <h2 id="authTitle">Sign in</h2>
+      <p class="muted" id="authSub">আপনার Gmail দিয়ে সাইন ইন করুন</p>
+      <form id="authForm" autocomplete="off">
+        <label class="field">
+          <span>Gmail</span>
+          <input id="authEmail" class="input" type="email" autocomplete="email" placeholder="you@gmail.com" required />
+        </label>
+        <div id="registerFields" class="hidden">
+          <label class="field">
+            <span>Verification code (6 digit)</span>
+            <div class="code-row">
+              <input id="authCode" class="input" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
+              <button id="verifyCodeBtn" class="btn-gold" type="button">Verify</button>
+            </div>
+          </label>
+          <div id="demoCodeBox" class="demo-code hidden">
+            <span>📩 Demo code (GitHub Pages থেকে আসল ইমেইল পাঠানো যায় না — তাই কোড এখানে দেখানো হলো):</span>
+            <b id="demoCodeValue">000000</b>
+            <button id="resendCodeBtn" class="ghost small" type="button">Resend</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Password</span>
+          <input id="authPassword" class="input" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        </label>
+        <button class="btn-gold btn-block" type="submit" id="authSubmit">Sign In</button>
+        <button id="sendCodeBtn" class="btn-ghost btn-block hidden" type="button">Send code to Gmail</button>
+        <button id="authSwitchBtn" class="btn-ghost btn-block" type="button">Create account — Verify Gmail by code</button>
+        <p id="authMsg" class="form-error" role="alert"></p>
+      </form>
+      <div class="login-hint">
+        <span class="pill pill-gold">ADMIN</span>
+        <span><b>orpon6697@gmail.com</b> · password <b>PrimeOrpon</b></span>
       </div>
     </div>
   </div>

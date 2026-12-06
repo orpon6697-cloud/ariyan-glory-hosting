@@ -70,14 +70,214 @@ function toast(message, isError = false) {
   el._t = setTimeout(() => el.classList.add('hidden'), 2800);
 }
 
+/* ------------------------- auth / gmail verify ------------------------- */
+/* NOTE: GitHub Pages is static — no real email can be sent from here.
+   The 6-digit code is shown on-screen in DEMO mode. Real email OTP needs
+   the Oracle VM backend + SMTP (see deploy-oracle.sh). */
+
+const ADMIN_EMAIL = 'orpon6697@gmail.com';
+const ADMIN_PASSWORD = 'PrimeOrpon';
+const LS_AUTH_USERS = 'ariyan-hosting-gmail-users';
+const LS_AUTH_SESSION = 'ariyan-hosting-session';
+const LS_AUTH_PENDING = 'ariyan-hosting-pending-code';
+
+let authMode = 'login';
+let verifiedEmail = '';
+
+async function sha256Hex(text) {
+  const str = String(text || '');
+  try {
+    if (crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch {}
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 'fx' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
+function loadGmailUsers() {
+  const users = readJSON(LS_AUTH_USERS, {});
+  return users && typeof users === 'object' ? users : {};
+}
+function saveGmailUsers(users) { writeJSON(LS_AUTH_USERS, users); }
+function getSession() { return readJSON(LS_AUTH_SESSION, null); }
+function setSession(session) {
+  if (session) writeJSON(LS_AUTH_SESSION, session);
+  else { try { localStorage.removeItem(LS_AUTH_SESSION); } catch {} }
+}
+function authMsg(message, ok = false) {
+  const el = $('authMsg');
+  if (!el) return;
+  el.textContent = message || '';
+  el.classList.toggle('ok', Boolean(ok));
+}
+function validEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim()); }
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isRegister = mode === 'register';
+  $('registerFields').classList.toggle('hidden', !isRegister);
+  $('sendCodeBtn').classList.toggle('hidden', !isRegister);
+  $('authSubmit').textContent = isRegister ? 'Create account' : 'Sign In';
+  $('authSwitchBtn').textContent = isRegister ? 'Back to Sign In' : 'Create account — Verify Gmail by code';
+  $('authTitle').textContent = isRegister ? 'Create account' : 'Sign in';
+  $('authSub').textContent = isRegister ? 'Gmail-এ code পাঠান → Verify করুন → account তৈরি হবে' : 'আপনার Gmail দিয়ে সাইন ইন করুন';
+  authMsg('');
+}
+
+function sendVerificationCode() {
+  const email = $('authEmail').value.trim().toLowerCase();
+  if (!validEmail(email)) { authMsg('সঠিক Gmail দিন (যেমন name@gmail.com)'); return; }
+  if (email === ADMIN_EMAIL.toLowerCase()) { authMsg('Admin Gmail শুধু Sign In-এর জন্য।'); return; }
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const pending = { email, code, expiresAt: Date.now() + 10 * 60 * 1000 };
+  writeJSON(LS_AUTH_PENDING, pending);
+  verifiedEmail = '';
+  $('verifyCodeBtn').textContent = 'Verify';
+  $('demoCodeValue').textContent = code;
+  $('demoCodeBox').classList.remove('hidden');
+  authMsg('Demo mode: GitHub Pages থেকে আসল ইমেইল পাঠানো যায় না — code উপরে দেখানো হলো।', true);
+  toast('Demo verification code shown on screen');
+}
+
+function verifyCode() {
+  const pending = readJSON(LS_AUTH_PENDING, null);
+  const entered = $('authCode').value.trim();
+  if (!pending) { authMsg('আগে "Send code to Gmail" চাপুন।'); return; }
+  if (Date.now() > pending.expiresAt) { authMsg('Code-এর মেয়াদ শেষ (10 min)। Resend করুন।'); return; }
+  if ($('authEmail').value.trim().toLowerCase() !== pending.email) { authMsg('Gmail প্রথমে যেটায় code পাঠানো হয়েছে সেটাই দিন।'); return; }
+  if (entered !== pending.code) { authMsg('ভুল code। আবার চেষ্টা করুন।'); return; }
+  verifiedEmail = pending.email;
+  $('verifyCodeBtn').textContent = '✓ Verified';
+  authMsg('Gmail verified ✓ — এখন password দিয়ে "Create account" চাপুন।', true);
+}
+
+async function handleAuthSubmit(event) {
+  event.preventDefault();
+  const email = $('authEmail').value.trim().toLowerCase();
+  const password = $('authPassword').value || '';
+  if (!validEmail(email)) { authMsg('সঠিক Gmail দিন।'); return; }
+  if (authMode === 'register') {
+    if (verifiedEmail !== email) { authMsg('আগে Gmail code Verify করুন।'); return; }
+    if (password.length < 4) { authMsg('Password অন্তত 4 অক্ষরের দিন।'); return; }
+    const users = loadGmailUsers();
+    if (users[email]) { authMsg('এই Gmail দিয়ে account আগেই আছে — Sign In করুন।'); return; }
+    users[email] = { passHash: await sha256Hex(password), verified: true, createdAt: Date.now() };
+    saveGmailUsers(users);
+    enterApp({ email, role: 'user' });
+    return;
+  }
+  if (email === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
+    enterApp({ email: ADMIN_EMAIL, role: 'admin' });
+    return;
+  }
+  const user = loadGmailUsers()[email];
+  if (!user || !user.verified) { authMsg('Account পাওয়া যায়নি — আগে "Create account" দিয়ে Gmail verify করুন।'); return; }
+  if ((await sha256Hex(password)) !== user.passHash) { authMsg('ভুল password।'); return; }
+  enterApp({ email, role: 'user' });
+}
+
+function enterApp(session) {
+  setSession(session);
+  $('loginScreen').classList.add('hidden');
+  $('sessionChip').classList.remove('hidden');
+  $('signOutBtn').classList.remove('hidden');
+  $('sessionEmail').textContent = session.email + (session.role === 'admin' ? ' 👑' : '');
+  const isAdmin = session.role === 'admin';
+  $('adminTabBtn').classList.toggle('hidden', !isAdmin);
+  if (isAdmin) renderAdminPanel();
+  toast('Welcome' + (isAdmin ? ' Admin PrimeOrpon 👑' : ' ' + session.email));
+}
+
+function signOut() {
+  setSession(null);
+  verifiedEmail = '';
+  $('sessionChip').classList.add('hidden');
+  $('signOutBtn').classList.add('hidden');
+  $('adminTabBtn').classList.add('hidden');
+  switchTab('console');
+  $('loginScreen').classList.remove('hidden');
+  setAuthMode('login');
+}
+
+function renderAdminPanel() {
+  const users = loadGmailUsers();
+  const emails = Object.keys(users);
+  const verified = emails.filter((e) => users[e] && users[e].verified).length;
+  $('statUsers').textContent = String(emails.length + 1);
+  $('statVerified').textContent = String(verified + 1);
+  $('statRam').textContent = fmtRAM(state.planMB || 256);
+  const box = $('adminUserList');
+  box.innerHTML = '';
+  const adminRow = document.createElement('div');
+  adminRow.className = 'admin-row';
+  adminRow.innerHTML = '<code>orpon6697@gmail.com</code><span class="pill pill-gold">ADMIN · PrimeOrpon</span><span class="pill pill-cyan">✓ VERIFIED</span>';
+  box.appendChild(adminRow);
+  if (!emails.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted small';
+    empty.textContent = 'এখনো কোনো normal user register করেনি (এই ব্রাউজারে)।';
+    box.appendChild(empty);
+  }
+  emails.forEach((email) => {
+    const u = users[email] || {};
+    const row = document.createElement('div');
+    row.className = 'admin-row';
+    const code = document.createElement('code');
+    code.textContent = email;
+    const pill = document.createElement('span');
+    pill.className = 'pill ' + (u.verified ? 'pill-cyan' : 'pill-gold');
+    pill.textContent = u.verified ? '✓ VERIFIED' : 'PENDING';
+    const date = document.createElement('span');
+    date.className = 'muted small';
+    date.textContent = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '';
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'chip';
+    del.textContent = 'Delete';
+    del.addEventListener('click', () => {
+      const next = loadGmailUsers();
+      delete next[email];
+      saveGmailUsers(next);
+      renderAdminPanel();
+      toast('User deleted: ' + email);
+    });
+    const actions = document.createElement('span');
+    actions.className = 'row-actions';
+    actions.appendChild(del);
+    row.append(code, pill, date, actions);
+    box.appendChild(row);
+  });
+}
+
+function bindAuth() {
+  $('authForm').addEventListener('submit', handleAuthSubmit);
+  $('authSwitchBtn').addEventListener('click', () => setAuthMode(authMode === 'register' ? 'login' : 'register'));
+  $('sendCodeBtn').addEventListener('click', sendVerificationCode);
+  $('resendCodeBtn').addEventListener('click', sendVerificationCode);
+  $('verifyCodeBtn').addEventListener('click', verifyCode);
+  $('signOutBtn').addEventListener('click', signOut);
+  $('adminPlansBtn').addEventListener('click', () => $('plansModal').classList.remove('hidden'));
+  $('adminConsoleBtn').addEventListener('click', () => switchTab('console'));
+}
+
 /* ------------------------------- tabs ------------------------------- */
 
 function switchTab(name) {
   $$('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
-  ['console', 'files', 'environment', 'ai', 'domains', 'backups', 'settings', 'more'].forEach((t) => {
+  ['console', 'files', 'environment', 'ai', 'domains', 'backups', 'settings', 'admin', 'more'].forEach((t) => {
     const panel = $('panel-' + t);
     if (panel) panel.classList.toggle('hidden', t !== name);
   });
+  if (name === 'admin') renderAdminPanel();
 }
 
 /* ------------------------------ terminal ----------------------------- */
@@ -666,6 +866,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('consoleDate').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   bind();
+  bindAuth();
+  const existingSession = getSession();
+  if (existingSession && existingSession.email) {
+    enterApp(existingSession);
+  } else {
+    $('loginScreen').classList.remove('hidden');
+    setAuthMode('login');
+  }
   renderFiles();
   renderEnv();
   renderDomains();
