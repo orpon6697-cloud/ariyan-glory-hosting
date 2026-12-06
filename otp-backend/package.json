@@ -1,0 +1,13 @@
+{
+  "name": "ariyan-otp-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real Gmail OTP backend for ARIYAN HOSTING (Oracle VM). Secrets via env only.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.14"
+  }
+}

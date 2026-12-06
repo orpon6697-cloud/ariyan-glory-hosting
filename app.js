@@ -76,7 +76,7 @@ function toast(message, isError = false) {
    the Oracle VM backend + SMTP (see deploy-oracle.sh). */
 
 const ADMIN_EMAIL = 'orpon6697@gmail.com';
-const ADMIN_PASSWORD = 'PrimeOrpon';
+const ADMIN_PASSWORD_HASH = 'bf6de69d08fdfb16ee1490ada5279c016d98292c3538616d64a52fa675e4d123'; // hash only — password is never stored or shown in plain text
 const LS_AUTH_USERS = 'ariyan-hosting-gmail-users';
 const LS_AUTH_SESSION = 'ariyan-hosting-session';
 const LS_AUTH_PENDING = 'ariyan-hosting-pending-code';
@@ -133,10 +133,35 @@ function setAuthMode(mode) {
   authMsg('');
 }
 
-function sendVerificationCode() {
+async function sendVerificationCode() {
   const email = $('authEmail').value.trim().toLowerCase();
   if (!validEmail(email)) { authMsg('সঠিক Gmail দিন (যেমন name@gmail.com)'); return; }
   if (email === ADMIN_EMAIL.toLowerCase()) { authMsg('Admin Gmail শুধু Sign In-এর জন্য।'); return; }
+  /* Real OTP backend (Oracle VM, see otp-backend/): code goes to the real inbox. */
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const res = await fetch('/api/auth/send-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (data && data.ok) {
+        writeJSON(LS_AUTH_PENDING, { email, backend: true, expiresAt: Date.now() + 10 * 60 * 1000 });
+        verifiedEmail = '';
+        $('verifyCodeBtn').textContent = 'Verify';
+        $('demoCodeBox').classList.add('hidden');
+        authMsg('Code আপনার Gmail inbox-এ পাঠানো হয়েছে ✓ — চেক করুন।', true);
+        toast('Verification code sent to ' + email);
+        return;
+      }
+    }
+  } catch {}
+  /* Static GitHub Pages fallback: demo code on screen (no real email possible here). */
   const code = String(Math.floor(100000 + Math.random() * 900000));
   const pending = { email, code, expiresAt: Date.now() + 10 * 60 * 1000 };
   writeJSON(LS_AUTH_PENDING, pending);
@@ -148,10 +173,31 @@ function sendVerificationCode() {
   toast('Demo verification code shown on screen');
 }
 
-function verifyCode() {
+async function verifyCode() {
   const pending = readJSON(LS_AUTH_PENDING, null);
   const entered = $('authCode').value.trim();
   if (!pending) { authMsg('আগে "Send code to Gmail" চাপুন।'); return; }
+  if (pending.backend) {
+    if (Date.now() > pending.expiresAt) { authMsg('Code-এর মেয়াদ শেষ (10 min)। Resend করুন।'); return; }
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pending.email, code: entered }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.ok) {
+        verifiedEmail = pending.email;
+        $('verifyCodeBtn').textContent = '✓ Verified';
+        authMsg('Gmail verified ✓ — এখন password দিয়ে "Create account" চাপুন।', true);
+      } else {
+        authMsg((data && data.error) || 'ভুল code। আবার চেষ্টা করুন।');
+      }
+    } catch {
+      authMsg('Backend পাওয়া যায়নি। আবার চেষ্টা করুন।');
+    }
+    return;
+  }
   if (Date.now() > pending.expiresAt) { authMsg('Code-এর মেয়াদ শেষ (10 min)। Resend করুন।'); return; }
   if ($('authEmail').value.trim().toLowerCase() !== pending.email) { authMsg('Gmail প্রথমে যেটায় code পাঠানো হয়েছে সেটাই দিন।'); return; }
   if (entered !== pending.code) { authMsg('ভুল code। আবার চেষ্টা করুন।'); return; }
@@ -175,7 +221,7 @@ async function handleAuthSubmit(event) {
     enterApp({ email, role: 'user' });
     return;
   }
-  if (email === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
+  if (email === ADMIN_EMAIL.toLowerCase() && (await sha256Hex(password)) === ADMIN_PASSWORD_HASH) {
     enterApp({ email: ADMIN_EMAIL, role: 'admin' });
     return;
   }
@@ -194,7 +240,7 @@ function enterApp(session) {
   const isAdmin = session.role === 'admin';
   $('adminTabBtn').classList.toggle('hidden', !isAdmin);
   if (isAdmin) renderAdminPanel();
-  toast('Welcome' + (isAdmin ? ' Admin PrimeOrpon 👑' : ' ' + session.email));
+  toast('Welcome' + (isAdmin ? ' Admin 👑' : ' ' + session.email));
 }
 
 function signOut() {
@@ -219,7 +265,7 @@ function renderAdminPanel() {
   box.innerHTML = '';
   const adminRow = document.createElement('div');
   adminRow.className = 'admin-row';
-  adminRow.innerHTML = '<code>orpon6697@gmail.com</code><span class="pill pill-gold">ADMIN · PrimeOrpon</span><span class="pill pill-cyan">✓ VERIFIED</span>';
+  adminRow.innerHTML = '<code>orpon6697@gmail.com</code><span class="pill pill-gold">ADMIN</span><span class="pill pill-cyan">✓ VERIFIED</span>';
   box.appendChild(adminRow);
   if (!emails.length) {
     const empty = document.createElement('p');

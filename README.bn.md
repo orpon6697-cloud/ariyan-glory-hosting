@@ -44,5 +44,20 @@
 - এই ড্যাশবোর্ড: https://orpon6697-cloud.github.io/ariyan-glory-hosting/
 - প্রিমিয়াম ল্যান্ডিং: https://orpon6697-cloud.github.io/ariyan-glory-landing/
 - লাইভ কনসোল: https://abc-copies-apparent-since.trycloudflare.com
-- Admin: `PrimeOrpon` / `PrimeOrpon`
+- Admin panel: শুধু মালিকের Gmail দিয়ে সাইন ইন (password কোথাও দেখানো হয় না)
 - VIP কিনতে: https://t.me/HG_CHEAT_VIP
+
+## 📩 আসল Gmail OTP (Backend)
+
+Frontend এখন POST `/api/auth/send-otp` + `/api/auth/verify-otp` কল করে।
+Oracle VM-এ backend চালালে code **আসল Gmail inbox-এ** যাবে; GitHub Pages-এ থাকলে demo code স্ক্রিনে দেখাবে।
+
+```bash
+# Oracle VM-এ, একবার:
+cd otp-backend && npm install
+# Gmail App Password বানান: Google Account -> Security -> 2-Step Verification -> App passwords
+SMTP_USER=your@gmail.com SMTP_PASS=your-16-char-app-password node server.js &
+# nginx দিয়ে একই ডোমেইনের /api/ -> 127.0.0.1:20003 proxy করুন
+```
+
+⚠️ Gmail-এর **সাধারণ account password কখনো কোডে/সাইটে বসাবেন না** — শুধু server env-এ App Password দিন।
