@@ -52,6 +52,52 @@ UNIT
 systemctl daemon-reload
 systemctl enable --now guild-glory-bot || true
 
+echo "==> Installing OTP backend (real Gmail OTP on /api/)"
+if ! command -v node >/dev/null 2>&1; then
+  echo "    Installing Node.js 20 (NodeSource)"
+  curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+  apt-get install -y nodejs
+fi
+OTP_DIR="/opt/ariyan-otp-backend"
+mkdir -p "$OTP_DIR"
+if [ -d otp-backend ]; then
+  cp -f otp-backend/server.js otp-backend/package.json "$OTP_DIR/"
+fi
+if [ -f "$OTP_DIR/package.json" ]; then
+  (cd "$OTP_DIR" && npm install --omit=dev)
+fi
+if [ ! -f /etc/ariyan-otp.env ]; then
+  cat > /etc/ariyan-otp.env <<'ENV'
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=ifmjfnene@gmail.com
+SMTP_PASS=CHANGE_ME_WITH_GMAIL_APP_PASSWORD
+ENV
+  chmod 600 /etc/ariyan-otp.env
+  echo "    !! IMPORTANT: edit /etc/ariyan-otp.env and set SMTP_PASS to your"
+  echo "    !! Gmail App Password, then run:"
+  echo "    !!   sudo systemctl restart ariyan-otp-backend"
+fi
+cat > /etc/systemd/system/ariyan-otp-backend.service <<UNIT
+[Unit]
+Description=ARIYAN OTP Backend (real Gmail OTP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=$OTP_DIR
+EnvironmentFile=/etc/ariyan-otp.env
+ExecStart=/usr/bin/node $OTP_DIR/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now ariyan-otp-backend || true
+
 echo "==> Publishing this dashboard to $SITE_DIR"
 cp -f index.html style.css app.js favicon.svg "$SITE_DIR/" 2>/dev/null || true
 cat > /etc/nginx/sites-available/ariyan-hosting <<'NGINX'
@@ -61,6 +107,12 @@ server {
     root /var/www/html/ariyan-hosting;
     index index.html;
     location / { try_files $uri $uri/ =404; }
+    location /api/ {
+        proxy_pass http://127.0.0.1:20003;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
 }
 NGINX
 ln -sf /etc/nginx/sites-available/ariyan-hosting /etc/nginx/sites-enabled/ariyan-hosting
@@ -75,5 +127,7 @@ echo "==> Done."
 echo "    Dashboard: http://<YOUR_PUBLIC_IP>/"
 echo "    Bot logs:  journalctl -u guild-glory-bot -f"
 echo "    Bot dir:   $BOT_DIR"
+echo "    OTP logs:  journalctl -u ariyan-otp-backend -f"
+echo "    OTP env:   /etc/ariyan-otp.env  (SMTP_PASS = Gmail App Password)"
 echo "IMPORTANT (Oracle Console): Networking -> VCN -> Security List ->"
 echo "  Add Ingress Rule: Source 0.0.0.0/0, TCP, Destination Port 80 (and 443 for HTTPS)"

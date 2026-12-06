@@ -61,3 +61,13 @@ SMTP_USER=your@gmail.com SMTP_PASS=your-16-char-app-password node server.js &
 ```
 
 ⚠️ Gmail-এর **সাধারণ account password কখনো কোডে/সাইটে বসাবেন না** — শুধু server env-এ App Password দিন।
+
+### Oracle VM-এ অটো-সেটআপ (সবচেয়ে সহজ)
+`deploy-oracle.sh` এখন OTP backend-ও auto-setup করে: Node.js install → `/opt/ariyan-otp-backend` → systemd service `ariyan-otp-backend` → nginx `/api/` proxy (127.0.0.1:20003)।
+প্রথমবার চালানোর পর শুধু এই একটা কাজ বাকি থাকে:
+```bash
+sudo nano /etc/ariyan-otp.env   # SMTP_PASS= তে Gmail App Password বসান
+sudo systemctl restart ariyan-otp-backend
+sudo systemctl status ariyan-otp-backend
+```
+তারপর website থেকে "Send code" দিলেই OTP আসল Gmail inbox-এ যাবে।
