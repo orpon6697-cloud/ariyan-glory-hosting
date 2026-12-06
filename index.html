@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070604" />
+  <meta name="description" content="ARIYAN GLORY PRO — premium bot hosting dashboard. Deploy Python bots with 16GB RAM free options: GitHub Codespaces 4-core/16GB, Hugging Face Spaces CPU Basic 16GB, Oracle Cloud Always Free 24GB." />
+  <title>ARIYAN GLORY PRO · Bot Hosting</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-stripes" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="ag-side" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f0c94a" />
+                <stop offset="1" stop-color="#38e0d0" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" fill="#0b0f0e" stroke="url(#ag-side)" stroke-width="2" />
+            <path d="M14 38 32 18l18 20-9-2-9 10-9-10-9 2Z" fill="none" stroke="url(#ag-side)" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="32" cy="34" r="4" fill="#f0c94a" />
+          </svg>
+        </span>
+        <span class="brand-name">ARIYAN<br />HOSTING</span>
+        <span class="pill pill-gold brand-pill">VIP ULTRA</span>
+      </div>
+
+      <nav class="side-nav" aria-label="Dashboard">
+        <button class="side-link active" type="button" data-goto="console">
+          <span class="side-ico">⌂</span> Overview
+        </button>
+        <button class="side-link" type="button" data-goto="settings">
+          <span class="side-ico">▦</span> Templates
+        </button>
+        <button class="side-link" type="button" data-goto="backups">
+          <span class="side-ico">⧉</span> Backups
+        </button>
+      </nav>
+
+      <p class="side-label">Projects <span class="side-plus" title="New project (demo)">+</span></p>
+      <button class="side-link project-link active" type="button" data-goto="console">
+        <span class="side-ico">▣</span>
+        <span class="project-name" id="sideProjectName">Guild_glory_bot</span>
+        <span class="project-count">1</span>
+      </button>
+
+      <p class="side-label">Account</p>
+      <nav class="side-nav">
+        <button class="side-link" type="button" data-goto="settings"><span class="side-ico">▤</span> Billing</button>
+        <button class="side-link" type="button" data-goto="settings"><span class="side-ico">⚑</span> Referrals</button>
+        <button class="side-link" type="button" data-goto="settings"><span class="side-ico">⚙</span> Settings</button>
+      </nav>
+
+      <div class="side-spacer"></div>
+      <p class="side-label">Resources</p>
+      <nav class="side-nav">
+        <a class="side-link" href="https://t.me/HG_CHEAT_VIP" target="_blank" rel="noopener"><span class="side-ico">✉</span> Contact support</a>
+        <a class="side-link" href="https://github.com/orpon6697-cloud/py-console" target="_blank" rel="noopener"><span class="side-ico">▱</span> Documentation</a>
+        <a class="side-link" href="https://t.me/HG_CHEAT_VIP" target="_blank" rel="noopener"><span class="side-ico">✦</span> Developer</a>
+        <a class="side-link" href="https://orpon6697-cloud.github.io/ariyan-glory-landing/" target="_blank" rel="noopener"><span class="side-ico">♫</span> Status</a>
+      </nav>
+
+      <div class="side-plan">
+        <span class="pill pill-cyan">16GB FREE OPTIONS</span>
+        <p class="muted small">Codespaces 16GB · HF Spaces 16GB · Oracle 24GB</p>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="topbar">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Search deployments, files, logs and settings…" autocomplete="off" />
+          <kbd>Ctrl K</kbd>
+        </label>
+        <button id="askAiBtn" class="chip" type="button">✦ Ask AI</button>
+        <a class="chip" href="https://t.me/HG_CHEAT_VIP" target="_blank" rel="noopener">Support</a>
+        <button id="shareBtn" class="icon-btn" type="button" aria-label="Share">⇪</button>
+        <span class="bell-wrap">
+          <button class="icon-btn" type="button" aria-label="Notifications">♬</button>
+          <span class="bell-badge">1</span>
+        </span>
+        <span class="avatar-chip" aria-label="Account">P</span>
+      </div>
+
+      <div class="renew-banner" role="status">
+        <span class="renew-ico">⟳</span>
+        <p><strong>Renews soon.</strong> Free plan expires <strong id="renewDate">soon</strong>. Renew / upgrade to avoid suspension — or move to the free 24GB Oracle plan.</p>
+        <button id="renewBtn" class="chip chip-gold" type="button">Renew now</button>
+      </div>
+
+      <div class="deploy-head">
+        <span class="deploy-icon" aria-hidden="true">◆</span>
+        <div class="deploy-title">
+          <h1 id="deployName">Guild_glory_bot</h1>
+          <span class="deploy-sub"><span class="status-dot"></span> <span id="deployStatus">Checking</span> · Python · <span id="deployRuntimeLabel">3.12</span></span>
+        </div>
+        <div class="deploy-actions">
+          <button id="openStudioBtn" class="chip" type="button">Open Studio ↗</button>
+          <button id="deployMenuBtn" class="icon-btn" type="button" aria-label="Deployment menu">•••</button>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Deployment">
+        <button class="tab-btn active" type="button" data-tab="console">Console</button>
+        <button class="tab-btn" type="button" data-tab="files">Files</button>
+        <button class="tab-btn" type="button" data-tab="environment">Environment</button>
+        <button class="tab-btn" type="button" data-tab="ai">AI</button>
+        <button class="tab-btn" type="button" data-tab="domains">Domains</button>
+        <button class="tab-btn" type="button" data-tab="backups">Backups</button>
+        <button class="tab-btn" type="button" data-tab="settings">Settings</button>
+        <button class="tab-btn" type="button" data-tab="more">More ▾</button>
+      </nav>
+
+      <!-- CONSOLE -->
+      <section id="panel-console" class="tab-panel">
+        <div class="resources">
+          <div class="card res-card">
+            <p class="res-label">CPU</p>
+            <p class="res-value" id="cpuVal">27.4% of 25%</p>
+            <div class="bar"><span id="cpuBar" style="width:92%"></span></div>
+          </div>
+          <div class="card res-card">
+            <p class="res-label">Memory</p>
+            <p class="res-value" id="memVal">177.9 MB of 256 MB</p>
+            <div class="bar"><span id="memBar" style="width:69%"></span></div>
+          </div>
+          <div class="card res-card">
+            <p class="res-label">Storage</p>
+            <p class="res-value" id="diskVal">51.8 MB of 512 MB</p>
+            <div class="bar"><span id="diskBar" style="width:10%"></span></div>
+          </div>
+          <div class="card res-card">
+            <p class="res-label">Network</p>
+            <p class="res-value" id="netVal">↓ 886.1 KB &nbsp; ↑ 834.7 KB</p>
+            <div class="bar"><span id="netBar" style="width:18%"></span></div>
+          </div>
+          <div class="card res-card uptime-card">
+            <p class="res-label">Uptime</p>
+            <p class="res-value" id="uptimeVal">1d 13h 00m</p>
+            <p class="muted small" id="ramPlanLabel">Plan RAM: 256 MB (bot-hosting free) → upgrade to 16GB</p>
+          </div>
+          <button id="adjustBtn" class="chip adjust-btn" type="button">Adjust resources</button>
+        </div>
+
+        <div class="card console-card">
+          <div class="console-head">
+            <span class="mac-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <strong>Console</strong>
+            <span class="muted small" id="consoleDate">Dec 6, 2026</span>
+            <span class="term-online" id="consoleOnline">ONLINE</span>
+            <span class="console-head-actions">
+              <button class="ghost small" type="button" id="copyLogBtn" title="Copy log">⧉</button>
+              <button class="ghost small" type="button" id="clearLogBtn" title="Clear">⌫</button>
+              <button class="ghost small" type="button" id="downloadLogBtn" title="Download log">⬇</button>
+            </span>
+          </div>
+          <div id="terminal" class="terminal" role="log" aria-live="polite"></div>
+          <div class="term-controls">
+            <button id="startBtn" class="ctrl ctrl-start" type="button">▶ START BOT</button>
+            <button id="stopBtn" class="ctrl ctrl-stop" type="button">■ STOP</button>
+            <button id="restartBtn" class="ctrl ctrl-restart" type="button">⟳ RESTART</button>
+          </div>
+          <form id="shellForm" class="shell-row" autocomplete="off">
+            <span class="shell-tabs">
+              <button class="shell-tab active" type="button" data-shell="shell">Shell</button>
+              <button class="shell-tab" type="button" data-shell="app">App input</button>
+            </span>
+            <input id="shellInput" type="text" placeholder="Type a command: ls, pip install -r requirements.txt, python main.py, help" autocomplete="off" spellcheck="false" />
+            <button id="runShellBtn" class="btn-gold" type="submit">Run</button>
+          </form>
+          <p class="console-note muted small">Demo runs fully in your browser (Pyodide). Real 16GB options: <strong>GitHub Codespaces 4-core/16GB (30h/month free)</strong> · Hugging Face CPU Basic 16GB · Oracle 24GB 24/7 — see <strong>Adjust resources</strong>.</p>
+        </div>
+      </section>
+
+      <!-- FILES -->
+      <section id="panel-files" class="tab-panel hidden">
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">WORKSPACE</p>
+              <h2>Files</h2>
+            </div>
+            <div class="panel-actions">
+              <label class="chip file-chip" for="fileInput">Upload .py
+                <input id="fileInput" type="file" accept=".py,.txt" hidden />
+              </label>
+              <button id="saveFileBtn" class="chip chip-gold" type="button">Save main.py</button>
+            </div>
+          </div>
+          <div id="fileList" class="file-list"></div>
+          <label class="field">
+            <span>main.py</span>
+            <textarea id="fileEditor" class="editor" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+          </label>
+          <p class="muted small">Files are saved in this browser (localStorage demo). On the Oracle VM they live in <code>/opt/guild-glory-bot/</code>.</p>
+        </div>
+      </section>
+
+      <!-- ENVIRONMENT -->
+      <section id="panel-environment" class="tab-panel hidden">
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">CONFIG</p>
+              <h2>Environment variables</h2>
+            </div>
+          </div>
+          <div id="envList" class="env-list"></div>
+          <div class="env-add">
+            <input id="envKey" class="input" type="text" placeholder="KEY" autocomplete="off" />
+            <input id="envValue" class="input" type="text" placeholder="value" autocomplete="off" />
+            <button id="envAddBtn" class="btn-gold" type="button">Add</button>
+          </div>
+          <p class="muted small">Demo only — never commit real bot tokens to a public repo.</p>
+        </div>
+      </section>
+
+      <!-- AI -->
+      <section id="panel-ai" class="tab-panel hidden">
+        <div class="card">
+          <p class="eyebrow">AI</p>
+          <h2>SubQ Agent</h2>
+          <p class="muted">Multi-provider AI coding agent with key rotation &amp; agent tools. Configure your own API keys inside the app.</p>
+          <div class="ai-links">
+            <a class="btn-gold" href="https://units-navigation-goes-query.trycloudflare.com/media/7ebbe8e62d0e6b18/SubQ-Agent-debug.apk" target="_blank" rel="noopener">Download SubQ Agent APK</a>
+            <a class="btn-ghost" href="https://t.me/HG_CHEAT_VIP" target="_blank" rel="noopener">Get VIP @HG_CHEAT_VIP</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOMAINS -->
+      <section id="panel-domains" class="tab-panel hidden">
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">ROUTING</p>
+              <h2>Domains</h2>
+            </div>
+          </div>
+          <div id="domainList" class="domain-list"></div>
+          <div class="env-add">
+            <input id="domainInput" class="input" type="text" placeholder="mybot.example.com" autocomplete="off" />
+            <button id="domainAddBtn" class="btn-gold" type="button">Add domain</button>
+          </div>
+          <p class="muted small">On Oracle VM: point DNS A record to your VM public IP, then run the nginx + TLS steps in the repo README.</p>
+        </div>
+      </section>
+
+      <!-- BACKUPS -->
+      <section id="panel-backups" class="tab-panel hidden">
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">SNAPSHOTS</p>
+              <h2>Backups</h2>
+            </div>
+            <button id="backupBtn" class="chip chip-gold" type="button">Create backup</button>
+          </div>
+          <div id="backupList" class="backup-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="panel-settings" class="tab-panel hidden">
+        <div class="card">
+          <p class="eyebrow">DEPLOYMENT</p>
+          <h2>Settings</h2>
+          <label class="field">
+            <span>Deployment name</span>
+            <input id="deployNameInput" class="input" type="text" value="Guild_glory_bot" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Runtime</span>
+            <select id="runtimeSelect" class="input">
+              <option value="3.12" selected>Python 3.12</option>
+              <option value="3.11">Python 3.11</option>
+              <option value="3.10">Python 3.10</option>
+            </select>
+          </label>
+          <label class="field ram-field">
+            <span>RAM plan — <b id="ramLabel">256 MB</b></span>
+            <input id="ramRange" type="range" min="256" max="20480" step="256" value="256" />
+            <span class="muted small">256 MB = bot-hosting.net free · <strong>16 GB free = GitHub Codespaces 4-core (30h/mo) or HF Spaces CPU Basic</strong> · 24GB 24/7 = Oracle Always Free</span>
+          </label>
+          <button id="saveSettingsBtn" class="btn-gold" type="button">Save settings</button>
+        </div>
+      </section>
+
+      <!-- MORE -->
+      <section id="panel-more" class="tab-panel hidden">
+        <div class="card">
+          <p class="eyebrow">MORE</p>
+          <h2>Quick actions</h2>
+          <div class="more-actions">
+            <button class="chip" type="button" data-more="files">Open files</button>
+            <button class="chip" type="button" data-more="domains">Manage domains</button>
+            <button class="chip chip-gold" type="button" id="morePlansBtn">VIP plans</button>
+            <a class="chip" href="https://orpon6697-cloud.github.io/ariyan-glory-landing/" target="_blank" rel="noopener">Premium website ↗</a>
+            <a class="chip" href="https://abc-copies-apparent-since.trycloudflare.com/" target="_blank" rel="noopener">Live console ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>ARIYAN GLORY PRO · BOT HOSTING</span>
+        <span class="muted">demo dashboard on GitHub Pages · 16GB via Codespaces/HF Spaces · 24/7 backend via Oracle Always Free (24GB)</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- RESOURCES / 16GB PLAN -->
+  <div id="resourcesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resourcesTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">RESOURCES</p>
+          <h2 id="resourcesTitle">16GB RAM plan (free) — found options</h2>
+        </div>
+        <button id="resourcesClose" class="ghost" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="muted"><strong>Found 16GB free:</strong> (1) <strong>GitHub Codespaces</strong> 4-core/16GB — personal Free quota 120 core-hours = <strong>30 hours/month</strong>, stops after 30 min idle. (2) <strong>Hugging Face Spaces CPU Basic</strong> — 2 vCPU/<strong>16GB</strong>/50GB, free hardware, but creating Gradio/Docker Spaces now needs PRO; free = Static Spaces + 2 ZeroGPU. (3) <strong>Oracle Always Free</strong> — 24GB, 24/7 real hosting.</p>
+      <label class="field ram-field">
+        <span>Target RAM — <b id="modalRamLabel">16 GB</b></span>
+        <input id="modalRamRange" type="range" min="256" max="20480" step="256" value="16384" />
+      </label>
+      <div class="plan-steps">
+        <p>1 · Fastest test: open <code>py-console</code> repo → Code → Codespaces → 4-core/16GB machine</p>
+        <p>2 · 24/7 real hosting: Oracle Always Free VM (Ubuntu, A1.Flex, 24GB) → <code>sudo bash deploy-oracle.sh</code></p>
+        <p>3 · Upload bot files to <code>/opt/guild-glory-bot/</code> → run with systemd</p>
+      </div>
+      <div class="modal-actions">
+        <a class="btn-ghost" href="https://github.com/orpon6697-cloud/ariyan-glory-hosting" target="_blank" rel="noopener">Setup guide on GitHub ↗</a>
+        <a class="btn-gold" href="https://t.me/HG_CHEAT_VIP" target="_blank" rel="noopener">Buy VIP @HG_CHEAT_VIP</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP PLANS -->
+  <div id="plansModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="plansTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">VIP PLANS</p>
+          <h2 id="plansTitle">Choose your VIP</h2>
+        </div>
+        <button id="plansClose" class="ghost" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="plans-list">
+        <div class="plan-card featured">
+          <div class="plan-head"><span class="plan-name">👑 VIP ULTRA</span><span class="plan-price">Lifetime</span></div>
+          <ul class="plan-feats"><li>Unlimited VIP console access</li><li>VIP ULTRA badge · priority engine</li></ul>
+          <button class="btn-gold btn-block" type="button" onclick="window.open('https://t.me/HG_CHEAT_VIP','_blank','noopener')">Buy via Telegram</button>
+        </div>
+        <div class="plan-card">
+          <div class="plan-head"><span class="plan-name">💎 VIP ROYAL</span><span class="plan-price">1 Month</span></div>
+          <ul class="plan-feats"><li>Full VIP console access</li><li>Monthly key renewal</li></ul>
+          <button class="btn-gold btn-block" type="button" onclick="window.open('https://t.me/HG_CHEAT_VIP','_blank','noopener')">Buy via Telegram</button>
+        </div>
+        <div class="plan-card">
+          <div class="plan-head"><span class="plan-name">⚡ VIP PRO</span><span class="plan-price">7 Days</span></div>
+          <ul class="plan-feats"><li>VIP console access</li><li>7-day key renewal</li></ul>
+          <button class="btn-gold btn-block" type="button" onclick="window.open('https://t.me/HG_CHEAT_VIP','_blank','noopener')">Buy via Telegram</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
